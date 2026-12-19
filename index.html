@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>物理光学交互式教学模拟导航</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 36px 20px 48px;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .thumb {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      aspect-ratio: 9 / 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .tag.blue { background: #eff6ff; color: #1d4ed8; }
+    .tag.rose { background: #fff1f2; color: #be123c; }
+    .tag.purple { background: #f5f3ff; color: #6d28d9; }
+
+    .body h2 { font-size: 1.18rem; font-weight: 700; }
+    .body p { font-size: 0.88rem; color: var(--muted); flex: 1; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    footer a { color: #2563eb; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="pill">几何光学 · 交互式课堂演示合集</div>
+      <h1>物理光学成像教学模拟</h1>
+      <p>零外部依赖、支持手机与课堂大屏直接拖动演示，涵盖光的直线传播、光的反射与光的折射三大核心成像实验。</p>
+    </header>
+
+    <main class="grid">
+      <!-- 1. Plane Mirror -->
+      <article class="card">
+        <div class="thumb">
+          <img src="./plane-mirror-animation/plane-mirror-animation.svg" alt="平面镜成像动画预览" />
+        </div>
+        <div class="body">
+          <div class="tag-row">
+            <span class="tag blue">光的反射</span>
+            <span class="tag purple">等大 · 等距 · 正立虚像</span>
+          </div>
+          <h2>1. 平面镜成像</h2>
+          <p>支持拖动物体与顶点 A、切换箭头/蜡烛、开启人眼观察模式追踪入眼光束，实时测量物距、像距与入射/反射角。</p>
+          <div class="actions">
+            <a class="btn primary" href="./plane-mirror-animation/plane-mirror-demo.html">进入交互演示</a>
+            <a class="btn" href="./plane-mirror-animation/plane-mirror-animation.svg">矢量动画</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Pinhole Imaging -->
+      <article class="card">
+        <div class="thumb">
+          <img src="./pinhole-imaging/pinhole-imaging-animation.svg" alt="小孔成像动画预览" />
+        </div>
+        <div class="body">
+          <div class="tag-row">
+            <span class="tag blue">光的直线传播</span>
+            <span class="tag rose">倒立实像</span>
+          </div>
+          <h2>2. 小孔成像</h2>
+          <p>自由拖动物体、小孔板与光屏，内置暗室光屏视角，支持切换圆形/方形/三角形小孔与调节孔径大小观察清晰度变化。</p>
+          <div class="actions">
+            <a class="btn primary" href="./pinhole-imaging/pinhole-imaging-demo.html">进入交互演示</a>
+            <a class="btn" href="./pinhole-imaging/pinhole-imaging-animation.svg">矢量动画</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Convex Lens -->
+      <article class="card">
+        <div class="thumb">
+          <img src="./convex-lens/convex-lens-animation.svg" alt="凸透镜成像动画预览" />
+        </div>
+        <div class="body">
+          <div class="tag-row">
+            <span class="tag blue">光的折射</span>
+            <span class="tag rose">1/u + 1/v = 1/f</span>
+          </div>
+          <h2>3. 凸透镜成像规律</h2>
+          <p>拖动物体与焦点 F，一键切换照相机、测焦距、投影仪、平行光与放大镜五种经典成像规律，三条特殊光线可单独开关。</p>
+          <div class="actions">
+            <a class="btn primary" href="./convex-lens/convex-lens-demo.html">进入交互演示</a>
+            <a class="btn" href="./convex-lens/convex-lens-animation.svg">矢量动画</a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      部署于 GitHub Pages · 源码仓库：<a href="https://github.com/xy175/research" target="_blank" rel="noopener">xy175/research</a>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>平面镜成像交互式教学演示</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --obj: #2563eb;
+      --img: #7c3aed;
+      --inc: #ea580c;
+      --ref: #0d9488;
+      --norm: #64748b;
+      --accent: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .badge.blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge.purple { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .badge.green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      padding: 12px;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .draggable {
+      cursor: grab;
+    }
+    .draggable:active {
+      cursor: grabbing;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .status-text {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #1d4ed8; }
+    button.step-btn.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    .panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-section h2 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+      text-transform: none;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+      cursor: pointer;
+    }
+    .toggle-item input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: #475569;
+    }
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .shape-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .metric .label { font-size: 0.75rem; color: var(--muted); }
+    .metric .val { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 10px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>平面镜成像交互式教学演示</h1>
+        <p>拖动镜前物体或顶点 A，观察光路变化、反射定律与对称虚像</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge blue">等距 u = v</span>
+        <span class="badge purple">等大 h = h'</span>
+        <span class="badge green">∠i = ∠r</span>
+        <span class="badge">正立虚像</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="card">
+        <div class="canvas-wrap">
+          <svg id="scene" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="bgGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="1" />
+              </pattern>
+              <pattern id="mirrorHatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="10" stroke="#94a3b8" stroke-width="2" />
+              </pattern>
+              <marker id="arrObj" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="arrImg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="arrInc" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+              </marker>
+              <marker id="arrRef" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+              </marker>
+              <marker id="arrDim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569" />
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="900" height="500" fill="url(#bgGrid)" />
+
+            <text x="225" y="34" text-anchor="middle" font-size="13" fill="#64748b">镜前（实物空间）</text>
+            <text x="675" y="34" text-anchor="middle" font-size="13" fill="#64748b">镜后（虚像空间）</text>
+
+            <!-- Reference baseline -->
+            <line x1="40" y1="360" x2="860" y2="360" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4" />
+
+            <!-- Mirror at x = 450 -->
+            <rect x="450" y="55" width="12" height="350" fill="url(#mirrorHatch)" stroke="#cbd5e1" stroke-width="0.5" />
+            <line x1="450" y1="55" x2="450" y2="405" stroke="#0f172a" stroke-width="3.5" />
+            <text x="450" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">平面镜</text>
+
+            <!-- Dynamic layers -->
+            <g id="layer-symmetry"></g>
+            <g id="layer-normals"></g>
+            <g id="layer-extensions"></g>
+            <g id="layer-rays"></g>
+            <g id="layer-image"></g>
+            <g id="layer-object"></g>
+            <g id="layer-eye"></g>
+          </svg>
+        </div>
+
+        <div class="status-bar">
+          <div class="status-text" id="step-caption">步骤 5/5：完整光路图 — 等大、等距、正立虚像</div>
+          <span style="font-size: 0.8rem; color: #64748b;">直接拖动蓝色物体 / 顶点 A / 人眼</span>
+        </div>
+
+        <div class="controls-row">
+          <button class="primary" id="btn-play">▶ 自动播放教学</button>
+          <button class="step-btn" data-step="1">1 放置物体</button>
+          <button class="step-btn" data-step="2">2 入射光</button>
+          <button class="step-btn" data-step="3">3 反射光</button>
+          <button class="step-btn" data-step="4">4 反向延长</button>
+          <button class="step-btn active" data-step="5">5 完整成像</button>
+          <button id="btn-reset" style="margin-left: auto;">↺ 重置</button>
+        </div>
+      </div>
+
+      <aside class="card panel">
+        <div class="panel-section">
+          <h2>物体样式</h2>
+          <div class="shape-switch">
+            <button id="shape-arrow" class="step-btn active">↑ 箭头 AB</button>
+            <button id="shape-candle" class="step-btn">🕯 蜡烛</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>参数调节</h2>
+          <div class="slider-group">
+            <label><span>物距 u</span><strong id="lbl-u">210 px</strong></label>
+            <input type="range" id="rng-u" min="60" max="360" value="210" />
+          </div>
+          <div class="slider-group">
+            <label><span>物高 h</span><strong id="lbl-h">150 px</strong></label>
+            <input type="range" id="rng-h" min="60" max="240" value="150" />
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>显示图层</h2>
+          <div class="toggle-list">
+            <label class="toggle-item"><input type="checkbox" id="chk-rays" checked /> 入射光与反射光</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-normals" checked /> 法线与角度 (∠i = ∠r)</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-ext" checked /> 反向延长线（虚线）</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-image" checked /> 镜后虚像 A'B'</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-sym" checked /> 对称垂直关系与标尺</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-eye" /> 启用人眼观察模式</label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>实时测量数据</h2>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="label">物距 u / 像距 v</div>
+              <div class="val" id="m-dist">21.0 / 21.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">物高 h / 像高 h'</div>
+              <div class="val" id="m-height">15.0 / 15.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">光线₁ 入射角 ∠i₁</div>
+              <div class="val" id="m-i1">12.1°</div>
+            </div>
+            <div class="metric">
+              <div class="label">光线₁ 反射角 ∠r₁</div>
+              <div class="val" id="m-r1">12.1°</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint">
+          💡 <strong>教学提示：</strong>勾选「启用人眼观察模式」后，可拖动眼睛位置，学生能直观看到：只有进入人眼的反射光束的反向延长线才会聚于 A'，且像的位置不随眼睛移动而改变。
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      纯原生 HTML / SVG / JavaScript · 零外部依赖 · 可直接部署至 GitHub Pages 用于课堂演示
+    </footer>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const MIRROR_X = 450;
+    const BASE_Y = 360;
+    const MIRROR_TOP = 60;
+    const MIRROR_BOTTOM = 400;
+
+    const state = {
+      u: 210,       // object distance from mirror
+      h: 150,       // object height
+      eyeX: 165,
+      eyeY: 310,
+      step: 5,
+      shape: "arrow", // "arrow" | "candle"
+      showRays: true,
+      showNormals: true,
+      showExt: true,
+      showImage: true,
+      showSym: true,
+      eyeMode: false,
+      playing: false,
+      playTimer: null,
+      dragging: null // "obj" | "tip" | "eye"
+    };
+
+    const STEP_CAPTIONS = {
+      1: "步骤 1/5：在平面镜前放置物体 AB（尝试拖动物体改变位置与高度）",
+      2: "步骤 2/5：从物体顶点 A 发出两条光线射向平面镜上的 M₁、M₂",
+      3: "步骤 3/5：过入射点作法线，根据反射定律（∠i = ∠r）画出反射光线",
+      4: "步骤 4/5：两条反射光线发散，反向延长后在镜后相交于虚像点 A'",
+      5: "步骤 5/5：完整光路图 — 成等大（h = h'）、等距（u = v）、垂直平分、正立虚像"
+    };
+
+    const svg = document.getElementById("scene");
+    const layers = {
+      sym: document.getElementById("layer-symmetry"),
+      normals: document.getElementById("layer-normals"),
+      ext: document.getElementById("layer-extensions"),
+      rays: document.getElementById("layer-rays"),
+      image: document.getElementById("layer-image"),
+      obj: document.getElementById("layer-object"),
+      eye: document.getElementById("layer-eye")
+    };
+
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, v);
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function clearLayers() {
+      Object.values(layers).forEach((g) => (g.innerHTML = ""));
+    }
+
+    function getMirrorHitPoints(ax, ay, imgX, imgY) {
+      if (state.eyeMode) {
+        // Aim two reflected rays toward upper and lower edges of the eye pupil
+        const targets = [
+          { x: state.eyeX, y: state.eyeY - 12 },
+          { x: state.eyeX, y: state.eyeY + 12 }
+        ];
+        return targets.map((t) => {
+          const ratio = (MIRROR_X - imgX) / (t.x - imgX);
+          const my = imgY + ratio * (t.y - imgY);
+          const clampedY = Math.max(MIRROR_TOP + 10, Math.min(MIRROR_BOTTOM - 10, my));
+          return { x: MIRROR_X, y: clampedY };
+        });
+      }
+      // Textbook clean fixed proportions relative to height
+      const m1y = Math.max(MIRROR_TOP + 15, Math.min(MIRROR_BOTTOM - 15, ay + Math.max(40, state.h * 0.30)));
+      const m2y = Math.max(MIRROR_TOP + 15, Math.min(MIRROR_BOTTOM - 15, ay + Math.max(90, state.h * 0.68)));
+      return [
+        { x: MIRROR_X, y: m1y },
+        { x: MIRROR_X, y: m2y }
+      ];
+    }
+
+    function drawObject(x, baseY, h, isVirtual, parent) {
+      const topY = baseY - h;
+      const color = isVirtual ? "#7c3aed" : "#2563eb";
+      const labelColor = isVirtual ? "#6d28d9" : "#1d4ed8";
+      const dash = isVirtual ? "8 5" : "none";
+      const opacity = isVirtual ? "0.88" : "1";
+
+      const g = el("g", { opacity }, parent);
+      if (!isVirtual) {
+        g.setAttribute("class", "draggable");
+        g.setAttribute("data-drag", "obj");
+      }
+
+      if (state.shape === "arrow") {
+        el("line", {
+          x1: x, y1: baseY, x2: x, y2: topY + 10,
+          stroke: color, "stroke-width": 5, "stroke-linecap": "round",
+          "stroke-dasharray": dash,
+          "marker-end": isVirtual ? "url(#arrImg)" : "url(#arrObj)"
+        }, g);
+        el("circle", { cx: x, cy: baseY, r: 4, fill: color }, g);
+      } else {
+        // Candle body
+        const w = 18;
+        const bodyH = Math.max(24, h - 28);
+        const bodyTop = baseY - bodyH;
+        el("rect", {
+          x: x - w / 2, y: bodyTop, width: w, height: bodyH, rx: 3,
+          fill: isVirtual ? "rgba(124,58,237,0.16)" : "#fef3c7",
+          stroke: color, "stroke-width": 2.2, "stroke-dasharray": dash
+        }, g);
+        // Wick
+        el("line", {
+          x1: x, y1: bodyTop, x2: x, y2: bodyTop - 8,
+          stroke: "#334155", "stroke-width": 2
+        }, g);
+        // Flame
+        el("path", {
+          d: `M ${x} ${topY} C ${x + 11} ${topY + 14}, ${x + 10} ${bodyTop - 4}, ${x} ${bodyTop - 4} C ${x - 10} ${bodyTop - 4}, ${x - 11} ${topY + 14}, ${x} ${topY} Z`,
+          fill: isVirtual ? "rgba(167,139,250,0.45)" : "#f97316",
+          stroke: isVirtual ? "#7c3aed" : "#ea580c",
+          "stroke-width": 1.6, "stroke-dasharray": isVirtual ? "4 3" : "none"
+        }, g);
+      }
+
+      // Labels
+      const dx = isVirtual ? 16 : -16;
+      const anchor = isVirtual ? "start" : "end";
+      el("text", { x: x + dx, y: topY + 4, "text-anchor": anchor, "font-size": 14, "font-weight": 700, fill: labelColor }, g).textContent = isVirtual ? "A'" : "A";
+      el("text", { x: x + dx, y: baseY + 5, "text-anchor": anchor, "font-size": 14, "font-weight": 700, fill: labelColor }, g).textContent = isVirtual ? "B'" : "B";
+      el("text", { x: x + dx * 1.4, y: baseY - h / 2 + 5, "text-anchor": anchor, "font-size": 12, "font-weight": 600, fill: labelColor }, g).textContent = isVirtual ? "虚像 A'B'" : "物 AB";
+
+      // Invisible drag handle on tip A for easy height adjustment
+      if (!isVirtual) {
+        const handle = el("circle", {
+          cx: x, cy: topY, r: 10,
+          fill: "rgba(37,99,235,0.14)", stroke: "#2563eb", "stroke-width": 1.5,
+          class: "draggable", "data-drag": "tip"
+        }, g);
+        el("title", {}, handle).textContent = "上下拖动调整物高";
+      }
+    }
+
+    function drawEye(x, y) {
+      const g = el("g", { transform: `translate(${x}, ${y})`, class: "draggable", "data-drag": "eye" }, layers.eye);
+      el("path", {
+        d: "M -18 -14 C -2 -22, 16 -12, 24 0 C 16 12, -2 22, -18 14 C -10 5, -10 -5, -18 -14 Z",
+        fill: "#ffffff", stroke: "#0f172a", "stroke-width": 2.2
+      }, g);
+      el("ellipse", { cx: 6, cy: 0, rx: 5, ry: 8, fill: "#0ea5e9", stroke: "#0f172a", "stroke-width": 1.5 }, g);
+      el("ellipse", { cx: 7, cy: 0, rx: 2.2, ry: 4.5, fill: "#0f172a" }, g);
+      el("text", { x: -4, y: -24, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#334155" }, g).textContent = "人眼";
+    }
+
+    function drawAngleArc(mx, my, angleRad, color, isUpper) {
+      const r = 34;
+      const clamped = Math.min(Math.abs(angleRad), Math.PI / 2 - 0.05);
+      const sx = mx - r;
+      const sy = my;
+      const ex = mx - r * Math.cos(clamped);
+      const ey = isUpper ? my - r * Math.sin(clamped) : my + r * Math.sin(clamped);
+      const sweep = isUpper ? 1 : 0;
+      el("path", {
+        d: `M ${sx} ${sy} A ${r} ${r} 0 0 ${sweep} ${ex} ${ey}`,
+        fill: "none", stroke: color, "stroke-width": 1.6
+      }, layers.normals);
+    }
+
+    function render() {
+      clearLayers();
+
+      const objX = MIRROR_X - state.u;
+      const imgX = MIRROR_X + state.u;
+      const ax = objX;
+      const ay = BASE_Y - state.h;
+      const imgAx = imgX;
+      const imgAy = ay;
+
+      const hits = getMirrorHitPoints(ax, ay, imgAx, imgAy);
+
+      // Update labels & metrics
+      document.getElementById("lbl-u").textContent = `${Math.round(state.u)} px`;
+      document.getElementById("lbl-h").textContent = `${Math.round(state.h)} px`;
+      document.getElementById("rng-u").value = Math.round(state.u);
+      document.getElementById("rng-h").value = Math.round(state.h);
+      document.getElementById("m-dist").textContent = `${(state.u / 10).toFixed(1)} / ${(state.u / 10).toFixed(1)} cm`;
+      document.getElementById("m-height").textContent = `${(state.h / 10).toFixed(1)} / ${(state.h / 10).toFixed(1)} cm`;
+
+      const ang1 = Math.atan2(Math.abs(hits[0].y - ay), Math.abs(MIRROR_X - ax));
+      const deg1 = ((ang1 * 180) / Math.PI).toFixed(1);
+      document.getElementById("m-i1").textContent = `${deg1}°`;
+      document.getElementById("m-r1").textContent = `${deg1}°`;
+
+      document.getElementById("step-caption").textContent = STEP_CAPTIONS[state.step];
+      document.querySelectorAll(".controls-row .step-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.step) === state.step);
+      });
+
+      // Step gating
+      const showInc = state.showRays && state.step >= 2;
+      const showRef = state.showRays && state.step >= 3;
+      const showNorm = state.showNormals && state.step >= 3;
+      const showExt = state.showExt && state.step >= 4;
+      const showImg = state.showImage && state.step >= 5;
+      const showSym = state.showSym && state.step >= 5;
+
+      // 1. Object
+      drawObject(objX, BASE_Y, state.h, false, layers.obj);
+
+      // 2. Incident rays
+      if (showInc) {
+        hits.forEach((m) => {
+          el("line", {
+            x1: ax, y1: ay, x2: m.x, y2: m.y,
+            stroke: "#ea580c", "stroke-width": 2.4,
+            "marker-end": "url(#arrInc)"
+          }, layers.rays);
+        });
+      }
+
+      // 3. Normals & angle annotations
+      if (showNorm) {
+        hits.forEach((m, idx) => {
+          el("line", {
+            x1: MIRROR_X - 95, y1: m.y, x2: MIRROR_X, y2: m.y,
+            stroke: "#64748b", "stroke-width": 1.4, "stroke-dasharray": "4 3"
+          }, layers.normals);
+          el("rect", {
+            x: MIRROR_X - 9, y: m.y - 9, width: 9, height: 9,
+            fill: "none", stroke: "#64748b", "stroke-width": 1
+          }, layers.normals);
+          el("circle", { cx: m.x, cy: m.y, r: 3.5, fill: "#0f172a" }, layers.normals);
+          el("text", { x: MIRROR_X + 14, y: m.y + 4, "font-size": 12, fill: "#475569" }, layers.normals).textContent = idx === 0 ? "M₁" : "M₂";
+        });
+
+        const signedAng = Math.atan2(hits[0].y - ay, MIRROR_X - ax);
+        drawAngleArc(MIRROR_X, hits[0].y, signedAng, "#ea580c", signedAng >= 0);
+        drawAngleArc(MIRROR_X, hits[0].y, signedAng, "#0d9488", signedAng < 0);
+        el("text", { x: MIRROR_X - 48, y: hits[0].y - 8, "font-size": 12, "font-weight": 700, fill: "#c2410c" }, layers.normals).textContent = "i";
+        el("text", { x: MIRROR_X - 48, y: hits[0].y + 18, "font-size": 12, "font-weight": 700, fill: "#0f766e" }, layers.normals).textContent = "r";
+        el("text", { x: MIRROR_X - 100, y: hits[0].y + 4, "text-anchor": "end", "font-size": 11, fill: "#64748b" }, layers.normals).textContent = "法线";
+      }
+
+      // 4. Reflected rays
+      if (showRef) {
+        hits.forEach((m) => {
+          const dx = m.x - imgAx;
+          const dy = m.y - imgAy;
+          const len = Math.hypot(dx, dy) || 1;
+          const extLen = state.eyeMode ? len * (Math.abs(state.eyeX - MIRROR_X) / Math.max(1, state.u)) + 25 : 270;
+          const rx = m.x + (dx / len) * extLen;
+          const ry = m.y + (dy / len) * extLen;
+          el("line", {
+            x1: m.x, y1: m.y, x2: rx, y2: ry,
+            stroke: "#0d9488", "stroke-width": 2.4,
+            "marker-end": "url(#arrRef)"
+          }, layers.rays);
+        });
+      }
+
+      // 5. Virtual backward extensions
+      if (showExt) {
+        hits.forEach((m) => {
+          el("line", {
+            x1: m.x, y1: m.y, x2: imgAx, y2: imgAy,
+            stroke: "#7c3aed", "stroke-width": 2.1, "stroke-dasharray": "6 4"
+          }, layers.ext);
+        });
+        el("circle", { cx: imgAx, cy: imgAy, r: 4.5, fill: "#7c3aed" }, layers.ext);
+      }
+
+      // 6. Virtual image
+      if (showImg) {
+        drawObject(imgX, BASE_Y, state.h, true, layers.image);
+      }
+
+      // 7. Symmetry & distance rulers
+      if (showSym) {
+        el("line", {
+          x1: objX, y1: ay, x2: imgX, y2: imgAy,
+          stroke: "#94a3b8", "stroke-width": 1.4, "stroke-dasharray": "4 4"
+        }, layers.sym);
+        el("rect", {
+          x: MIRROR_X - 10, y: ay - 10, width: 10, height: 10,
+          fill: "none", stroke: "#475569", "stroke-width": 1.2
+        }, layers.sym);
+        el("text", { x: MIRROR_X, y: ay - 16, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#475569" }, layers.sym).textContent = "AA' ⊥ 镜面";
+
+        // Dimension lines
+        const dimY = 435;
+        el("line", { x1: objX, y1: BASE_Y + 4, x2: objX, y2: dimY + 6, stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3 3" }, layers.sym);
+        el("line", { x1: MIRROR_X, y1: MIRROR_BOTTOM + 4, x2: MIRROR_X, y2: dimY + 6, stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3 3" }, layers.sym);
+        el("line", { x1: imgX, y1: BASE_Y + 4, x2: imgX, y2: dimY + 6, stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3 3" }, layers.sym);
+
+        el("line", { x1: objX + 5, y1: dimY, x2: MIRROR_X - 5, y2: dimY, stroke: "#475569", "stroke-width": 1.5, "marker-start": "url(#arrDim)", "marker-end": "url(#arrDim)" }, layers.sym);
+        el("line", { x1: MIRROR_X + 5, y1: dimY, x2: imgX - 5, y2: dimY, stroke: "#475569", "stroke-width": 1.5, "marker-start": "url(#arrDim)", "marker-end": "url(#arrDim)" }, layers.sym);
+
+        el("text", { x: (objX + MIRROR_X) / 2, y: dimY + 20, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#334155" }, layers.sym).textContent = `物距 u = ${(state.u / 10).toFixed(1)} cm`;
+        el("text", { x: (MIRROR_X + imgX) / 2, y: dimY + 20, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#334155" }, layers.sym).textContent = `像距 v = ${(state.u / 10).toFixed(1)} cm`;
+      }
+
+      // 8. Observer eye
+      if (state.eyeMode) {
+        drawEye(state.eyeX, state.eyeY);
+      }
+    }
+
+    function svgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    svg.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest("[data-drag]");
+      if (!target) return;
+      state.dragging = target.getAttribute("data-drag");
+      svg.setPointerCapture(e.pointerId);
+    });
+
+    svg.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const p = svgPoint(e);
+      if (state.dragging === "obj") {
+        state.u = Math.max(60, Math.min(360, MIRROR_X - p.x));
+      } else if (state.dragging === "tip") {
+        state.u = Math.max(60, Math.min(360, MIRROR_X - p.x));
+        state.h = Math.max(60, Math.min(240, BASE_Y - p.y));
+      } else if (state.dragging === "eye") {
+        state.eyeX = Math.max(55, Math.min(MIRROR_X - 65, p.x));
+        state.eyeY = Math.max(90, Math.min(410, p.y));
+      }
+      render();
+    });
+
+    svg.addEventListener("pointerup", () => { state.dragging = null; });
+    svg.addEventListener("pointercancel", () => { state.dragging = null; });
+
+    // Controls wiring
+    document.getElementById("rng-u").addEventListener("input", (e) => { state.u = Number(e.target.value); render(); });
+    document.getElementById("rng-h").addEventListener("input", (e) => { state.h = Number(e.target.value); render(); });
+
+    const bindChk = (id, key) => {
+      document.getElementById(id).addEventListener("change", (e) => { state[key] = e.target.checked; render(); });
+    };
+    bindChk("chk-rays", "showRays");
+    bindChk("chk-normals", "showNormals");
+    bindChk("chk-ext", "showExt");
+    bindChk("chk-image", "showImage");
+    bindChk("chk-sym", "showSym");
+    bindChk("chk-eye", "eyeMode");
+
+    document.querySelectorAll(".controls-row .step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopAutoPlay();
+        state.step = Number(btn.dataset.step);
+        render();
+      });
+    });
+
+    function stopAutoPlay() {
+      state.playing = false;
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      document.getElementById("btn-play").textContent = "▶ 自动播放教学";
+    }
+
+    document.getElementById("btn-play").addEventListener("click", () => {
+      if (state.playing) {
+        stopAutoPlay();
+        return;
+      }
+      state.playing = true;
+      state.step = 1;
+      document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+      render();
+      state.playTimer = setInterval(() => {
+        state.step = state.step >= 5 ? 1 : state.step + 1;
+        render();
+      }, 2000);
+    });
+
+    document.getElementById("shape-arrow").addEventListener("click", () => {
+      state.shape = "arrow";
+      document.getElementById("shape-arrow").classList.add("active");
+      document.getElementById("shape-candle").classList.remove("active");
+      render();
+    });
+    document.getElementById("shape-candle").addEventListener("click", () => {
+      state.shape = "candle";
+      document.getElementById("shape-candle").classList.add("active");
+      document.getElementById("shape-arrow").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      stopAutoPlay();
+      state.u = 210;
+      state.h = 150;
+      state.eyeX = 165;
+      state.eyeY = 310;
+      state.step = 5;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

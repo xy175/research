@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="凸透镜成像原理教学动画">
+  <defs>
+    <pattern id="bg-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="1" />
+    </pattern>
+
+    <marker id="arr-obj" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arr-img" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+    </marker>
+    <marker id="arr-r1" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+    <marker id="arr-r2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+    </marker>
+    <marker id="arr-r3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 13px; fill: #64748b; }
+      .label { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 13px; font-weight: 600; }
+      .small-label { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 12px; }
+      .step-text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 14px; font-weight: 600; fill: #1e293b; }
+      .badge-text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 12px; font-weight: 600; }
+
+      /* Ray 1: 150 + 375 = 525 */
+      .ray1 { stroke-dasharray: 530; stroke-dashoffset: 530; animation: drawR1 12s ease-in-out infinite; }
+      @keyframes drawR1 {
+        0%, 10% { stroke-dashoffset: 530; opacity: 0; }
+        11% { opacity: 1; }
+        30%, 90% { stroke-dashoffset: 0; opacity: 1; }
+        96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+
+      /* Ray 2: hypot(450, 225) = 503 */
+      .ray2 { stroke-dasharray: 510; stroke-dashoffset: 510; animation: drawR2 12s ease-in-out infinite; }
+      @keyframes drawR2 {
+        0%, 30% { stroke-dashoffset: 510; opacity: 0; }
+        31% { opacity: 1; }
+        50%, 90% { stroke-dashoffset: 0; opacity: 1; }
+        96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+
+      /* Ray 3: hypot(150, 225) + 300 = 270 + 300 = 570 */
+      .ray3 { stroke-dasharray: 580; stroke-dashoffset: 580; animation: drawR3 12s ease-in-out infinite; }
+      @keyframes drawR3 {
+        0%, 50% { stroke-dashoffset: 580; opacity: 0; }
+        51% { opacity: 1; }
+        70%, 90% { stroke-dashoffset: 0; opacity: 1; }
+        96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+
+      .image-group { opacity: 0; animation: showImg 12s ease-in-out infinite; }
+      @keyframes showImg {
+        0%, 68% { opacity: 0; }
+        78%, 90% { opacity: 1; }
+        96%, 100% { opacity: 0; }
+      }
+
+      .step1 { animation: s1 12s steps(1, end) infinite; }
+      .step2 { animation: s2 12s steps(1, end) infinite; }
+      .step3 { animation: s3 12s steps(1, end) infinite; }
+      .step4 { animation: s4 12s steps(1, end) infinite; }
+      .step5 { animation: s5 12s steps(1, end) infinite; }
+      @keyframes s1 { 0%, 100% { opacity: 1; } 11% { opacity: 0; } }
+      @keyframes s2 { 0%, 100% { opacity: 0; } 11%, 30% { opacity: 1; } 31% { opacity: 0; } }
+      @keyframes s3 { 0%, 100% { opacity: 0; } 31%, 50% { opacity: 1; } 51% { opacity: 0; } }
+      @keyframes s4 { 0%, 100% { opacity: 0; } 51%, 70% { opacity: 1; } 71% { opacity: 0; } }
+      @keyframes s5 { 0%, 100% { opacity: 0; } 71%, 99% { opacity: 1; } }
+
+      .progress-bar { animation: progress 12s linear infinite; }
+      @keyframes progress {
+        0% { width: 0px; }
+        96% { width: 820px; }
+        100% { width: 820px; }
+      }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="500" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+  <rect x="20" y="68" width="860" height="352" rx="10" fill="url(#bg-grid)" stroke="#e2e8f0" stroke-width="1" />
+
+  <!-- Header -->
+  <text x="40" y="42" class="title">凸透镜成像原理动画</text>
+  <text x="235" y="42" class="subtitle">三条特殊光线作图 · 1/u + 1/v = 1/f（f &lt; u &lt; 2f 投影仪原理）</text>
+
+  <!-- Legend -->
+  <g transform="translate(615, 23)">
+    <line x1="0" y1="12" x2="18" y2="12" stroke="#ea580c" stroke-width="2.5" />
+    <text x="23" y="16" class="small-label" fill="#334155">平行→过F'</text>
+    <line x1="94" y1="12" x2="112" y2="12" stroke="#0d9488" stroke-width="2.5" />
+    <text x="117" y="16" class="small-label" fill="#334155">过光心O</text>
+    <line x1="176" y1="12" x2="194" y2="12" stroke="#7c3aed" stroke-width="2.5" />
+    <text x="199" y="16" class="small-label" fill="#334155">过F→平行</text>
+  </g>
+
+  <!-- Optical Axis at y=250 -->
+  <line x1="45" y1="250" x2="855" y2="250" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" />
+
+  <!-- Convex Lens at x=450 -->
+  <path d="M 450 85 Q 474 250 450 415 Q 426 250 450 85 Z" fill="rgba(56, 189, 248, 0.22)" stroke="#0284c7" stroke-width="2.5" />
+  <line x1="450" y1="85" x2="450" y2="415" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3 3" />
+  <text x="450" y="80" text-anchor="middle" class="label" fill="#0369a1">凸透镜</text>
+
+  <!-- Focal points (f = 100) -->
+  <g fill="#0f172a">
+    <circle cx="250" cy="250" r="3.5" /><text x="250" y="270" text-anchor="middle" class="small-label" font-weight="600">2F</text>
+    <circle cx="350" cy="250" r="4" fill="#0284c7" /><text x="350" y="270" text-anchor="middle" class="small-label" fill="#0369a1" font-weight="700">F</text>
+    <circle cx="450" cy="250" r="3.5" /><text x="462" y="268" class="small-label" font-weight="600">O</text>
+    <circle cx="550" cy="250" r="4" fill="#0284c7" /><text x="550" y="270" text-anchor="middle" class="small-label" fill="#0369a1" font-weight="700">F'</text>
+    <circle cx="650" cy="250" r="3.5" /><text x="650" y="270" text-anchor="middle" class="small-label" font-weight="600">2F'</text>
+  </g>
+
+  <!-- Object AB at x=300 (u=150, h=75: A(300,175), B(300,250)) -->
+  <g id="object-ab">
+    <line x1="300" y1="250" x2="300" y2="184" stroke="#2563eb" stroke-width="5" stroke-linecap="round" marker-end="url(#arr-obj)" />
+    <circle cx="300" cy="250" r="3.5" fill="#2563eb" />
+    <text x="288" y="176" text-anchor="end" class="label" fill="#1d4ed8">A</text>
+    <text x="288" y="266" text-anchor="end" class="label" fill="#1d4ed8">B</text>
+    <text x="282" y="218" text-anchor="end" class="small-label" fill="#1d4ed8" font-weight="600">物 AB</text>
+  </g>
+
+  <!-- 3 Principal Rays converging at A'(750, 400) -->
+  <path class="ray1" d="M 300 175 L 450 175 L 750 400" fill="none" stroke="#ea580c" stroke-width="2.4" marker-end="url(#arr-r1)" />
+  <path class="ray2" d="M 300 175 L 750 400" fill="none" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arr-r2)" />
+  <path class="ray3" d="M 300 175 L 450 400 L 750 400" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-r3)" />
+
+  <!-- Inverted Magnified Real Image A'B' at x=750 (v=300, h'=150) -->
+  <g class="image-group">
+    <line x1="750" y1="250" x2="750" y2="390" stroke="#e11d48" stroke-width="5" stroke-linecap="round" marker-end="url(#arr-img)" />
+    <circle cx="750" cy="250" r="3.5" fill="#e11d48" />
+    <circle cx="750" cy="400" r="4" fill="#e11d48" />
+    <text x="766" y="255" class="label" fill="#be123c">B'</text>
+    <text x="766" y="405" class="label" fill="#be123c">A'</text>
+    <text x="768" y="330" class="small-label" fill="#be123c" font-weight="600">倒立放大实像</text>
+  </g>
+
+  <!-- Step Status Footer -->
+  <rect x="40" y="434" width="820" height="44" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+  <g class="step1"><text x="60" y="461" class="step-text">步骤 1/5：将物体 AB 放在一倍焦距 F 与二倍焦距 2F 之间（f &lt; u &lt; 2f）</text></g>
+  <g class="step2"><text x="60" y="461" class="step-text">步骤 2/5：光线① — 平行于主光轴入射，经凸透镜折射后必过右侧焦点 F'</text></g>
+  <g class="step3"><text x="60" y="461" class="step-text">步骤 3/5：光线② — 过光心 O 的光线传播方向不发生改变</text></g>
+  <g class="step4"><text x="60" y="461" class="step-text">步骤 4/5：光线③ — 过左侧焦点 F 入射，折射后平行于主光轴射出</text></g>
+  <g class="step5"><text x="60" y="461" class="step-text">步骤 5/5：三条折射光线交于 A'，在 v &gt; 2f 处成倒立、放大的实像（投影仪原理）</text></g>
+
+  <!-- Summary chips -->
+  <g transform="translate(650, 444)">
+    <rect x="0" y="0" width="66" height="24" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="33" y="16" text-anchor="middle" class="badge-text" fill="#1d4ed8">f&lt;u&lt;2f</text>
+    <rect x="72" y="0" width="56" height="24" rx="12" fill="#fff1f2" stroke="#fecdd3" />
+    <text x="100" y="16" text-anchor="middle" class="badge-text" fill="#be123c">v&gt;2f</text>
+    <rect x="134" y="0" width="60" height="24" rx="12" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="164" y="16" text-anchor="middle" class="badge-text" fill="#047857">倒立放大</text>
+  </g>
+
+  <rect x="40" y="485" width="820" height="4" rx="2" fill="#e2e8f0" />
+  <rect class="progress-bar" x="40" y="485" width="0" height="4" rx="2" fill="#2563eb" />
+</svg>

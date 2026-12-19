@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>凸透镜成像规律交互式教学模拟</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p { color: var(--muted); font-size: 0.92rem; }
+
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 0.8rem; font-weight: 600; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); text-decoration: none; color: var(--text);
+    }
+    .badge.blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge.sky { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+    .badge.nav-link { background: #f8fafc; color: #334155; }
+    .badge.nav-link:hover { background: #e2e8f0; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .canvas-wrap { padding: 12px; }
+    svg#scene {
+      width: 100%; height: auto; display: block;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: #ffffff; user-select: none; touch-action: none;
+    }
+    .draggable { cursor: grab; }
+    .draggable:active { cursor: grabbing; }
+
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px; background: #f8fafc;
+      border-top: 1px solid var(--border); font-size: 0.92rem; flex-wrap: wrap;
+    }
+    .status-text { font-weight: 600; color: #1e293b; }
+
+    .controls-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px; border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit; font-size: 0.83rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: #1d4ed8; }
+    button.active { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+    .panel { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .panel-section h2 { font-size: 0.86rem; font-weight: 700; color: #334155; margin-bottom: 8px; }
+
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .preset-grid button { text-align: left; font-size: 0.8rem; padding: 6px 8px; }
+    .preset-grid button.full { grid-column: span 2; }
+
+    .slider-group { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; }
+    .slider-group label { display: flex; justify-content: space-between; font-size: 0.82rem; color: #475569; }
+    .slider-group input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .toggle-list { display: flex; flex-direction: column; gap: 6px; }
+    .toggle-item { display: flex; align-items: center; gap: 7px; font-size: 0.84rem; color: #334155; cursor: pointer; }
+    .toggle-item input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+    .conclusion {
+      padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 700;
+      text-align: center; border: 1px solid #fecdd3; background: #fff1f2; color: #be123c;
+    }
+    .conclusion.virtual { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .conclusion.none { background: #fefce8; color: #a16207; border-color: #fde047; }
+    .conclusion small { display: block; font-weight: 500; font-size: 0.78rem; margin-top: 2px; opacity: 0.9; }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; }
+    .metric .label { font-size: 0.74rem; color: var(--muted); }
+    .metric .val { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+
+    footer { margin-top: 14px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+    footer a { color: #2563eb; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>凸透镜成像规律交互式教学模拟</h1>
+        <p>左右拖动物体或焦点 F，实时观察 5 种经典成像规律（1/u + 1/v = 1/f）</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge blue">1/u + 1/v = 1/f</span>
+        <span class="badge sky">三条特殊光线</span>
+        <a class="badge nav-link" href="../index.html">⌂ 光学实验导航</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="card">
+        <div class="canvas-wrap">
+          <svg id="scene" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="bgGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="1" />
+              </pattern>
+              <marker id="arrObj" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="arrReal" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+              </marker>
+              <marker id="arrVirt" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+              <marker id="arrR1" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+              </marker>
+              <marker id="arrR2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+              </marker>
+              <marker id="arrR3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+              </marker>
+            </defs>
+
+            <rect x="0" y="0" width="900" height="500" fill="url(#bgGrid)" />
+            <line x1="30" y1="250" x2="870" y2="250" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="44" y="242" font-size="11" fill="#94a3b8">主光轴</text>
+
+            <!-- Convex lens at x=450 -->
+            <path d="M 450 55 Q 478 250 450 445 Q 422 250 450 55 Z" fill="rgba(56, 189, 248, 0.20)" stroke="#0284c7" stroke-width="2.5" />
+            <line x1="450" y1="55" x2="450" y2="445" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="450" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#0369a1">凸透镜</text>
+
+            <g id="layer-ext"></g>
+            <g id="layer-rays"></g>
+            <g id="layer-focal"></g>
+            <g id="layer-image"></g>
+            <g id="layer-object"></g>
+          </svg>
+        </div>
+
+        <div class="status-bar">
+          <div class="status-text" id="status-caption">f &lt; u &lt; 2f：倒立、放大的实像（投影仪 / 幻灯机）</div>
+          <span style="font-size: 0.8rem; color: #64748b;">直接拖动：蓝色物体 AB / 焦点 F</span>
+        </div>
+
+        <div class="controls-row">
+          <button class="primary" id="btn-scan">▶ 自动演示五种规律</button>
+          <button id="btn-reset" style="margin-left: auto;">↺ 重置</button>
+        </div>
+      </div>
+
+      <aside class="card panel">
+        <div class="conclusion" id="conclusion-box">
+          倒立、放大实像
+          <small>典型应用：投影仪 / 幻灯机</small>
+        </div>
+
+        <div class="panel-section">
+          <h2>一键切换 5 种经典规律</h2>
+          <div class="preset-grid">
+            <button data-preset="gt2f">① u &gt; 2f（照相机）</button>
+            <button data-preset="eq2f">② u = 2f（测焦距）</button>
+            <button data-preset="f2f" class="active">③ f &lt; u &lt; 2f（投影仪）</button>
+            <button data-preset="eqf">④ u = f（不成像）</button>
+            <button data-preset="ltf" class="full">⑤ u &lt; f（放大镜 · 正立放大虚像）</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>参数调节</h2>
+          <div class="slider-group">
+            <label><span>物距 u</span><strong id="lbl-u">15.0 cm</strong></label>
+            <input type="range" id="rng-u" min="35" max="390" value="150" />
+          </div>
+          <div class="slider-group">
+            <label><span>焦距 f</span><strong id="lbl-f">10.0 cm</strong></label>
+            <input type="range" id="rng-f" min="60" max="170" value="100" />
+          </div>
+          <div class="slider-group">
+            <label><span>物高 h</span><strong id="lbl-h">7.5 cm</strong></label>
+            <input type="range" id="rng-h" min="35" max="130" value="75" />
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>特殊光线开关</h2>
+          <div class="toggle-list">
+            <label class="toggle-item"><input type="checkbox" id="chk-r1" checked /> 光线①：平行主光轴 → 过焦点 F'</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-r2" checked /> 光线②：过光心 O → 方向不变</label>
+            <label class="toggle-item"><input type="checkbox" id="chk-r3" checked /> 光线③：过焦点 F → 平行射出</label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>实时计算（1/u + 1/v = 1/f）</h2>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="label">物距 u / 焦距 f</div>
+              <div class="val" id="m-uf">15.0 / 10.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">像距 v</div>
+              <div class="val" id="m-v">30.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">物高 h / 像高 h'</div>
+              <div class="val" id="m-hh">7.5 / 15.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">放大倍率 |v/u|</div>
+              <div class="val" id="m-mag">2.00 ×</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      纯原生 HTML / SVG / JavaScript · 零外部依赖 ·
+      <a href="../index.html">返回光学实验总导航</a>
+    </footer>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const LENS_X = 450;
+    const AXIS_Y = 250;
+
+    const state = {
+      u: 150,
+      f: 100,
+      h: 75,
+      r1: true,
+      r2: true,
+      r3: true,
+      scanning: false,
+      scanTimer: null,
+      dragging: null // "obj" | "tip" | "fLeft" | "fRight"
+    };
+
+    const svg = document.getElementById("scene");
+    const layers = {
+      ext: document.getElementById("layer-ext"),
+      rays: document.getElementById("layer-rays"),
+      focal: document.getElementById("layer-focal"),
+      img: document.getElementById("layer-image"),
+      obj: document.getElementById("layer-object")
+    };
+
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function classifyCase(u, f) {
+      const eps = 4;
+      if (Math.abs(u - f) <= eps) {
+        return { key: "eqf", cls: "none", title: "u = f：不成像（折射光平行）", app: "典型应用：平行光源 / 手电筒", short: "不成像（平行光）" };
+      }
+      if (u < f) {
+        return { key: "ltf", cls: "virtual", title: "u < f：正立、放大的虚像（物像同侧）", app: "典型应用：放大镜", short: "正立、放大虚像" };
+      }
+      if (Math.abs(u - 2 * f) <= eps) {
+        return { key: "eq2f", cls: "", title: "u = 2f：倒立、等大的实像（v = 2f）", app: "典型应用：粗测凸透镜焦距", short: "倒立、等大实像" };
+      }
+      if (u > 2 * f) {
+        return { key: "gt2f", cls: "", title: "u > 2f：倒立、缩小的实像（f < v < 2f）", app: "典型应用：照相机 / 人眼", short: "倒立、缩小实像" };
+      }
+      return { key: "f2f", cls: "", title: "f < u < 2f：倒立、放大的实像（v > 2f）", app: "典型应用：投影仪 / 幻灯机", short: "倒立、放大实像" };
+    }
+
+    function extendLine(x1, y1, x2, y2, targetX) {
+      if (Math.abs(x2 - x1) < 1e-6) return { x: targetX, y: y2 };
+      const t = (targetX - x1) / (x2 - x1);
+      return { x: targetX, y: y1 + t * (y2 - y1) };
+    }
+
+    function render() {
+      Object.values(layers).forEach((g) => (g.innerHTML = ""));
+
+      const objX = LENS_X - state.u;
+      const tipY = AXIS_Y - state.h;
+      const f = state.f;
+      const info = classifyCase(state.u, f);
+
+      // Update UI controls
+      document.getElementById("rng-u").value = Math.round(state.u);
+      document.getElementById("rng-f").value = Math.round(state.f);
+      document.getElementById("rng-h").value = Math.round(state.h);
+      document.getElementById("lbl-u").textContent = `${(state.u / 10).toFixed(1)} cm`;
+      document.getElementById("lbl-f").textContent = `${(state.f / 10).toFixed(1)} cm`;
+      document.getElementById("lbl-h").textContent = `${(state.h / 10).toFixed(1)} cm`;
+      document.getElementById("m-uf").textContent = `${(state.u / 10).toFixed(1)} / ${(f / 10).toFixed(1)} cm`;
+
+      const conc = document.getElementById("conclusion-box");
+      conc.className = `conclusion ${info.cls}`;
+      conc.innerHTML = `${info.short}<small>${info.app}</small>`;
+      document.getElementById("status-caption").textContent = info.title;
+      document.querySelectorAll(".preset-grid button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === info.key);
+      });
+
+      // Focal points
+      const pts = [
+        { x: LENS_X - 2 * f, label: "2F", drag: null, main: false },
+        { x: LENS_X - f, label: "F", drag: "fLeft", main: true },
+        { x: LENS_X, label: "O", drag: null, main: false },
+        { x: LENS_X + f, label: "F'", drag: "fRight", main: true },
+        { x: LENS_X + 2 * f, label: "2F'", drag: null, main: false }
+      ];
+      pts.forEach((p) => {
+        if (p.x < 30 || p.x > 870) return;
+        const g = el("g", p.drag ? { class: "draggable", "data-drag": p.drag } : {}, layers.focal);
+        el("circle", { cx: p.x, cy: AXIS_Y, r: p.main ? 5 : 3.5, fill: p.main ? "#0284c7" : "#0f172a" }, g);
+        if (p.drag) el("circle", { cx: p.x, cy: AXIS_Y, r: 12, fill: "rgba(2,132,199,0.12)" }, g);
+        el("text", { x: p.x + (p.label === "O" ? 12 : 0), y: AXIS_Y + 20, "text-anchor": "middle", "font-size": 12, "font-weight": p.main ? 700 : 600, fill: p.main ? "#0369a1" : "#334155" }, g).textContent = p.label;
+      });
+
+      // Object AB
+      const objG = el("g", { class: "draggable", "data-drag": "obj" }, layers.obj);
+      el("line", {
+        x1: objX, y1: AXIS_Y, x2: objX, y2: tipY + 9,
+        stroke: "#2563eb", "stroke-width": 5, "stroke-linecap": "round", "marker-end": "url(#arrObj)"
+      }, objG);
+      el("circle", { cx: objX, cy: AXIS_Y, r: 3.5, fill: "#2563eb" }, objG);
+      el("circle", { cx: objX, cy: tipY, r: 10, fill: "rgba(37,99,235,0.14)", stroke: "#2563eb", "stroke-width": 1.4, class: "draggable", "data-drag": "tip" }, objG);
+      el("text", { x: objX - 14, y: tipY + 4, "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: "#1d4ed8" }, objG).textContent = "A";
+      el("text", { x: objX - 14, y: AXIS_Y + 15, "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: "#1d4ed8" }, objG).textContent = "B";
+
+      // Thin lens equation: 1/v = 1/f - 1/u
+      const isParallel = Math.abs(state.u - f) <= 4;
+      let v = null, imgX = null, imgTipY = null, mag = null;
+      if (!isParallel) {
+        v = (state.u * f) / (state.u - f);
+        imgX = LENS_X + v;
+        mag = Math.abs(v / state.u);
+        imgTipY = AXIS_Y + (state.h * v) / state.u; // positive v -> below axis (inverted), negative v -> above axis (upright)
+        document.getElementById("m-v").textContent = v > 0 ? `${(v / 10).toFixed(1)} cm（实像）` : `${(Math.abs(v) / 10).toFixed(1)} cm（虚像）`;
+        document.getElementById("m-hh").textContent = `${(state.h / 10).toFixed(1)} / ${(state.h * mag / 10).toFixed(1)} cm`;
+        document.getElementById("m-mag").textContent = `${mag.toFixed(2)} ×`;
+      } else {
+        document.getElementById("m-v").textContent = "∞（平行光）";
+        document.getElementById("m-hh").textContent = `${(state.h / 10).toFixed(1)} / —`;
+        document.getElementById("m-mag").textContent = "—";
+      }
+
+      const rightEdge = 875;
+
+      // Ray 1: Parallel to axis -> through F'(LENS_X + f, AXIS_Y)
+      if (state.r1) {
+        el("line", { x1: objX, y1: tipY, x2: LENS_X, y2: tipY, stroke: "#ea580c", "stroke-width": 2.3 }, layers.rays);
+        const end1 = (!isParallel && v > 0 && imgX <= rightEdge)
+          ? { x: imgX, y: imgTipY }
+          : extendLine(LENS_X, tipY, LENS_X + f, AXIS_Y, rightEdge);
+        el("line", { x1: LENS_X, y1: tipY, x2: end1.x, y2: end1.y, stroke: "#ea580c", "stroke-width": 2.3, "marker-end": "url(#arrR1)" }, layers.rays);
+        if (!isParallel && v < 0) {
+          el("line", { x1: LENS_X, y1: tipY, x2: imgX, y2: imgTipY, stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "5 4" }, layers.ext);
+        }
+      }
+
+      // Ray 2: Through optical center O(LENS_X, AXIS_Y)
+      if (state.r2) {
+        const end2 = (!isParallel && v > 0 && imgX <= rightEdge)
+          ? { x: imgX, y: imgTipY }
+          : extendLine(objX, tipY, LENS_X, AXIS_Y, rightEdge);
+        el("line", { x1: objX, y1: tipY, x2: end2.x, y2: end2.y, stroke: "#0d9488", "stroke-width": 2.3, "marker-end": "url(#arrR2)" }, layers.rays);
+        if (!isParallel && v < 0) {
+          el("line", { x1: objX, y1: tipY, x2: imgX, y2: imgTipY, stroke: "#0d9488", "stroke-width": 1.8, "stroke-dasharray": "5 4" }, layers.ext);
+        }
+      }
+
+      // Ray 3: Through left focus F(LENS_X - f, AXIS_Y) -> parallel to axis
+      if (state.r3 && !isParallel) {
+        const lensHitY = tipY + ((AXIS_Y - tipY) * (LENS_X - objX)) / (LENS_X - f - objX);
+        if (Math.abs(lensHitY - AXIS_Y) < 230) {
+          el("line", { x1: objX, y1: tipY, x2: LENS_X, y2: lensHitY, stroke: "#7c3aed", "stroke-width": 2 }, layers.rays);
+          const endX = (v > 0 && imgX <= rightEdge) ? imgX : rightEdge;
+          el("line", { x1: LENS_X, y1: lensHitY, x2: endX, y2: lensHitY, stroke: "#7c3aed", "stroke-width": 2, "marker-end": "url(#arrR3)" }, layers.rays);
+          if (v < 0) {
+            el("line", { x1: LENS_X, y1: lensHitY, x2: imgX, y2: imgTipY, stroke: "#7c3aed", "stroke-width": 1.8, "stroke-dasharray": "5 4" }, layers.ext);
+          }
+        }
+      }
+
+      // Draw Image A'B'
+      if (!isParallel && imgX >= 25 && imgX <= 875 && Math.abs(imgTipY - AXIS_Y) <= 235) {
+        const isVirtual = v < 0;
+        const color = isVirtual ? "#7c3aed" : "#e11d48";
+        const marker = isVirtual ? "url(#arrVirt)" : "url(#arrReal)";
+        const offset = isVirtual ? 9 : -9;
+        el("line", {
+          x1: imgX, y1: AXIS_Y, x2: imgX, y2: imgTipY + offset,
+          stroke: color, "stroke-width": 5, "stroke-linecap": "round",
+          "stroke-dasharray": isVirtual ? "8 5" : "none",
+          "marker-end": marker
+        }, layers.img);
+        el("circle", { cx: imgX, cy: AXIS_Y, r: 3.5, fill: color }, layers.img);
+        const dx = isVirtual ? -14 : 14;
+        const anchor = isVirtual ? "end" : "start";
+        el("text", { x: imgX + dx, y: imgTipY + (isVirtual ? -4 : 14), "text-anchor": anchor, "font-size": 13, "font-weight": 700, fill: color }, layers.img).textContent = "A'";
+        el("text", { x: imgX + dx, y: AXIS_Y + (isVirtual ? 16 : -6), "text-anchor": anchor, "font-size": 13, "font-weight": 700, fill: color }, layers.img).textContent = "B'";
+      }
+    }
+
+    function svgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    svg.addEventListener("pointerdown", (e) => {
+      const t = e.target.closest("[data-drag]");
+      if (!t) return;
+      stopScan();
+      state.dragging = t.getAttribute("data-drag");
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const p = svgPoint(e);
+      if (state.dragging === "obj") {
+        state.u = Math.max(35, Math.min(390, LENS_X - p.x));
+      } else if (state.dragging === "tip") {
+        state.u = Math.max(35, Math.min(390, LENS_X - p.x));
+        state.h = Math.max(35, Math.min(130, AXIS_Y - p.y));
+      } else if (state.dragging === "fLeft") {
+        state.f = Math.max(60, Math.min(170, LENS_X - p.x));
+      } else if (state.dragging === "fRight") {
+        state.f = Math.max(60, Math.min(170, p.x - LENS_X));
+      }
+      render();
+    });
+    svg.addEventListener("pointerup", () => { state.dragging = null; });
+    svg.addEventListener("pointercancel", () => { state.dragging = null; });
+
+    document.getElementById("rng-u").addEventListener("input", (e) => { stopScan(); state.u = Number(e.target.value); render(); });
+    document.getElementById("rng-f").addEventListener("input", (e) => { stopScan(); state.f = Number(e.target.value); render(); });
+    document.getElementById("rng-h").addEventListener("input", (e) => { state.h = Number(e.target.value); render(); });
+    document.getElementById("chk-r1").addEventListener("change", (e) => { state.r1 = e.target.checked; render(); });
+    document.getElementById("chk-r2").addEventListener("change", (e) => { state.r2 = e.target.checked; render(); });
+    document.getElementById("chk-r3").addEventListener("change", (e) => { state.r3 = e.target.checked; render(); });
+
+    const PRESETS = {
+      gt2f: () => { state.u = Math.min(380, state.f * 2.8); },
+      eq2f: () => { state.u = state.f * 2; },
+      f2f: () => { state.u = state.f * 1.5; },
+      eqf: () => { state.u = state.f; },
+      ltf: () => { state.u = state.f * 0.62; }
+    };
+
+    document.querySelectorAll(".preset-grid button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopScan();
+        PRESETS[btn.dataset.preset]();
+        render();
+      });
+    });
+
+    function stopScan() {
+      state.scanning = false;
+      clearInterval(state.scanTimer);
+      state.scanTimer = null;
+      document.getElementById("btn-scan").textContent = "▶ 自动演示五种规律";
+    }
+
+    document.getElementById("btn-scan").addEventListener("click", () => {
+      if (state.scanning) { stopScan(); return; }
+      state.scanning = true;
+      document.getElementById("btn-scan").textContent = "⏸ 暂停演示";
+      const order = ["gt2f", "eq2f", "f2f", "eqf", "ltf"];
+      let idx = 0;
+      PRESETS[order[idx]]();
+      render();
+      state.scanTimer = setInterval(() => {
+        idx = (idx + 1) % order.length;
+        PRESETS[order[idx]]();
+        render();
+      }, 2400);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      stopScan();
+      state.u = 150;
+      state.f = 100;
+      state.h = 75;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小孔成像交互式教学模拟</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --obj: #2563eb;
+      --img: #e11d48;
+      --top: #ea580c;
+      --bot: #0d9488;
+      --accent: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+    header p { color: var(--muted); font-size: 0.92rem; }
+
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .badge.blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge.rose { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .badge.green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .badge.nav-link { background: #f8fafc; color: #334155; }
+    .badge.nav-link:hover { background: #e2e8f0; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .canvas-wrap { padding: 12px; }
+
+    svg#scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .draggable { cursor: ew-resize; }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      flex-wrap: wrap;
+    }
+
+    .status-text { font-weight: 600; color: #1e293b; }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: #1d4ed8; }
+    button.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    .panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .panel-section h2 {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .btn-group-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 9px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+    .slider-group input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .screen-preview-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preview-card {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 0.74rem;
+    }
+    .preview-card svg {
+      width: 100%;
+      height: 92px;
+      display: block;
+      margin-top: 4px;
+      border-radius: 6px;
+      background: #020617;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .metric .label { font-size: 0.74rem; color: var(--muted); }
+    .metric .val { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+
+    .conclusion {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 9px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer a { color: #2563eb; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>小孔成像交互式教学模拟</h1>
+        <p>左右拖动发光物体、小孔板或光屏，探索光的直线传播、成像大小与孔径影响</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge blue">光的直线传播</span>
+        <span class="badge rose">倒立实像</span>
+        <span class="badge green">h' / h = v / u</span>
+        <a class="badge nav-link" href="../plane-mirror-animation/plane-mirror-demo.html">⇄ 平面镜成像演示</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="card">
+        <div class="canvas-wrap">
+          <svg id="scene" viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="bgGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="1" />
+              </pattern>
+              <marker id="arrObj" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+              <marker id="arrImg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+              </marker>
+              <marker id="arrTop" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+              </marker>
+              <marker id="arrBot" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+              </marker>
+              <marker id="arrDim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569" />
+              </marker>
+              <filter id="imgBlur">
+                <feGaussianBlur id="blurStd" stdDeviation="0" />
+              </filter>
+            </defs>
+
+            <rect x="0" y="0" width="900" height="500" fill="url(#bgGrid)" />
+
+            <!-- Optical axis -->
+            <line x1="35" y1="250" x2="865" y2="250" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="52" y="242" font-size="11" fill="#94a3b8">主光轴</text>
+
+            <!-- Dynamic layers -->
+            <g id="layer-cones"></g>
+            <g id="layer-dims"></g>
+            <g id="layer-rays"></g>
+            <g id="layer-board"></g>
+            <g id="layer-screen"></g>
+            <g id="layer-object"></g>
+            <g id="layer-image"></g>
+          </svg>
+        </div>
+
+        <div class="status-bar">
+          <div class="status-text" id="step-caption">步骤 5/5：完整光路图 — 由相似三角形得 h'/h = v/u</div>
+          <span style="font-size: 0.8rem; color: #64748b;">可左右拖动：物体 / 遮光板 / 光屏</span>
+        </div>
+
+        <div class="controls-row">
+          <button class="primary" id="btn-play">▶ 自动播放教学</button>
+          <button class="step-btn" data-step="1">1 放置器材</button>
+          <button class="step-btn" data-step="2">2 顶点光线</button>
+          <button class="step-btn" data-step="3">3 底端光线</button>
+          <button class="step-btn" data-step="4">4 倒立实像</button>
+          <button class="step-btn active" data-step="5">5 相似关系</button>
+          <button id="btn-reset" style="margin-left: auto;">↺ 重置</button>
+        </div>
+      </div>
+
+      <aside class="card panel">
+        <div class="panel-section">
+          <h2>光屏正面视角 &amp; 小孔形状</h2>
+          <div class="screen-preview-box">
+            <div class="preview-card">
+              小孔形状
+              <svg id="mini-hole" viewBox="0 0 100 90"></svg>
+            </div>
+            <div class="preview-card">
+              光屏上的像（倒立）
+              <svg id="mini-screen" viewBox="0 0 100 90">
+                <defs>
+                  <filter id="miniBlur"><feGaussianBlur id="miniBlurStd" stdDeviation="0" /></filter>
+                </defs>
+                <g id="mini-screen-content"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>物体样式</h2>
+          <div class="btn-group-3">
+            <button id="obj-candle" class="active">🕯 蜡烛</button>
+            <button id="obj-arrow">↑ 箭头</button>
+            <button id="obj-letter">字母 F</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>小孔形状（验证像与孔形无关）</h2>
+          <div class="btn-group-3">
+            <button id="hole-circle" class="active">● 圆形</button>
+            <button id="hole-square">■ 方形</button>
+            <button id="hole-triangle">▲ 三角</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>参数调节</h2>
+          <div class="slider-group">
+            <label><span>物距 u（物到小孔）</span><strong id="lbl-u">24.0 cm</strong></label>
+            <input type="range" id="rng-u" min="90" max="340" value="240" />
+          </div>
+          <div class="slider-group">
+            <label><span>像距 v（小孔到光屏）</span><strong id="lbl-v">28.0 cm</strong></label>
+            <input type="range" id="rng-v" min="90" max="340" value="280" />
+          </div>
+          <div class="slider-group">
+            <label><span>物高 h</span><strong id="lbl-h">12.0 cm</strong></label>
+            <input type="range" id="rng-h" min="60" max="170" value="120" />
+          </div>
+          <div class="slider-group">
+            <label><span>小孔孔径 d（过大变模糊）</span><strong id="lbl-d">4 mm</strong></label>
+            <input type="range" id="rng-d" min="2" max="44" value="4" />
+          </div>
+        </div>
+
+        <div class="conclusion" id="conclusion-box">v &gt; u：放大倒立实像</div>
+
+        <div class="panel-section">
+          <h2>实时测量数据</h2>
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="label">物距 u / 像距 v</div>
+              <div class="val" id="m-uv">24.0 / 28.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">物高 h / 像高 h'</div>
+              <div class="val" id="m-hh">12.0 / 14.0 cm</div>
+            </div>
+            <div class="metric">
+              <div class="label">放大倍率 v / u</div>
+              <div class="val" id="m-mag">1.17 ×</div>
+            </div>
+            <div class="metric">
+              <div class="label">成像清晰度</div>
+              <div class="val" id="m-sharp">清晰</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint">
+          💡 <strong>课堂探究：</strong>① 切换圆形/方形/三角形小孔，观察光屏上的像形状不变；② 调大「小孔孔径 d」，观察光束变宽、像变模糊直至出现孔形亮斑。
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      纯原生 HTML / SVG / JavaScript · 零外部依赖 ·
+      <a href="../plane-mirror-animation/plane-mirror-demo.html">切换到平面镜成像模拟</a>
+    </footer>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const AXIS_Y = 250;
+
+    const state = {
+      pinX: 430,
+      u: 240,        // pinX - objX
+      v: 280,        // screenX - pinX
+      h: 120,        // object height
+      holeD: 4,      // pinhole diameter in px
+      objShape: "candle",  // "candle" | "arrow" | "letter"
+      holeShape: "circle", // "circle" | "square" | "triangle"
+      step: 5,
+      playing: false,
+      playTimer: null,
+      dragging: null // "obj" | "board" | "screen"
+    };
+
+    const STEP_CAPTIONS = {
+      1: "步骤 1/5：依次放置发光物体 AB、带小孔 O 的遮光板与光屏",
+      2: "步骤 2/5：物体顶端 A 发出的光线沿直线穿过小孔 O，射向光屏下部 A'",
+      3: "步骤 3/5：物体底端 B 发出的光线沿直线穿过小孔 O，射向光屏上部 B'",
+      4: "步骤 4/5：实际光线到达光屏形成倒立实像 A'B'（上下颠倒、左右互换）",
+      5: "步骤 5/5：由相似三角形 △AOB ∽ △A'OB' 得 h'/h = v/u，改变 u、v 可调节像大小"
+    };
+
+    const svg = document.getElementById("scene");
+    const layers = {
+      cones: document.getElementById("layer-cones"),
+      dims: document.getElementById("layer-dims"),
+      rays: document.getElementById("layer-rays"),
+      board: document.getElementById("layer-board"),
+      screen: document.getElementById("layer-screen"),
+      obj: document.getElementById("layer-object"),
+      img: document.getElementById("layer-image")
+    };
+
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function drawSideObject(x, h, inverted, parent, blurAmount = 0) {
+      const g = el("g", {}, parent);
+      if (!inverted) {
+        g.setAttribute("class", "draggable");
+        g.setAttribute("data-drag", "obj");
+      }
+      if (blurAmount > 0.2) {
+        g.setAttribute("filter", "url(#imgBlur)");
+      }
+
+      const topY = AXIS_Y - h / 2;
+      const botY = AXIS_Y + h / 2;
+      const color = inverted ? "#e11d48" : "#2563eb";
+      const labelColor = inverted ? "#be123c" : "#1d4ed8";
+
+      if (state.objShape === "arrow") {
+        if (!inverted) {
+          el("line", {
+            x1: x, y1: botY, x2: x, y2: topY + 9,
+            stroke: color, "stroke-width": 5, "stroke-linecap": "round",
+            "marker-end": "url(#arrObj)"
+          }, g);
+          el("circle", { cx: x, cy: botY, r: 4, fill: color }, g);
+        } else {
+          el("line", {
+            x1: x, y1: topY, x2: x, y2: botY - 9,
+            stroke: color, "stroke-width": 5, "stroke-linecap": "round",
+            "marker-end": "url(#arrImg)"
+          }, g);
+          el("circle", { cx: x, cy: topY, r: 4, fill: color }, g);
+        }
+      } else if (state.objShape === "candle") {
+        const w = Math.max(10, Math.min(20, h * 0.14));
+        const flameH = Math.max(18, h * 0.28);
+        const bodyH = Math.max(18, h - flameH);
+        if (!inverted) {
+          el("rect", {
+            x: x - w / 2, y: botY - bodyH, width: w, height: bodyH, rx: 3,
+            fill: "#fef3c7", stroke: "#d97706", "stroke-width": 1.8
+          }, g);
+          el("path", {
+            d: `M ${x} ${topY} C ${x + w * 0.65} ${topY + flameH * 0.5}, ${x + w * 0.55} ${botY - bodyH}, ${x} ${botY - bodyH} C ${x - w * 0.55} ${botY - bodyH}, ${x - w * 0.65} ${topY + flameH * 0.5}, ${x} ${topY} Z`,
+            fill: "#f97316", stroke: "#ea580c", "stroke-width": 1.4
+          }, g);
+        } else {
+          el("rect", {
+            x: x - w / 2, y: topY, width: w, height: bodyH, rx: 3,
+            fill: "#ffe4e6", stroke: "#e11d48", "stroke-width": 1.8
+          }, g);
+          el("path", {
+            d: `M ${x} ${botY} C ${x + w * 0.65} ${botY - flameH * 0.5}, ${x + w * 0.55} ${topY + bodyH}, ${x} ${topY + bodyH} C ${x - w * 0.55} ${topY + bodyH}, ${x - w * 0.65} ${botY - flameH * 0.5}, ${x} ${botY} Z`,
+            fill: "#fb7185", stroke: "#e11d48", "stroke-width": 1.4
+          }, g);
+        }
+      } else {
+        // Letter F (vertical profile)
+        const sw = Math.max(3, Math.min(6, h * 0.045));
+        const arm = Math.max(14, h * 0.34);
+        if (!inverted) {
+          el("path", {
+            d: `M ${x} ${botY} L ${x} ${topY} L ${x + arm} ${topY} M ${x} ${topY + h * 0.44} L ${x + arm * 0.72} ${topY + h * 0.44}`,
+            fill: "none", stroke: color, "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round"
+          }, g);
+        } else {
+          el("path", {
+            d: `M ${x} ${topY} L ${x} ${botY} L ${x - arm} ${botY} M ${x} ${botY - h * 0.44} L ${x - arm * 0.72} ${botY - h * 0.44}`,
+            fill: "none", stroke: color, "stroke-width": sw, "stroke-linecap": "round", "stroke-linejoin": "round"
+          }, g);
+        }
+      }
+
+      // Labels (unblurred)
+      const dx = inverted ? 16 : -16;
+      const anchor = inverted ? "start" : "end";
+      const labelG = el("g", {}, parent);
+      el("text", { x: x + dx, y: topY + 5, "text-anchor": anchor, "font-size": 14, "font-weight": 700, fill: labelColor }, labelG).textContent = inverted ? "B'" : "A";
+      el("text", { x: x + dx, y: botY + 5, "text-anchor": anchor, "font-size": 14, "font-weight": 700, fill: labelColor }, labelG).textContent = inverted ? "A'" : "B";
+      el("text", { x: x + dx * 1.4, y: AXIS_Y + 4, "text-anchor": anchor, "font-size": 12, "font-weight": 600, fill: labelColor }, labelG).textContent = inverted ? "实像" : "物体";
+    }
+
+    function renderMiniPreviews(mag, blurPx) {
+      // 1. Mini pinhole preview
+      const mh = document.getElementById("mini-hole");
+      mh.innerHTML = "";
+      el("rect", { x: 0, y: 0, width: 100, height: 90, fill: "#1e293b" }, mh);
+      const r = Math.max(4, Math.min(24, state.holeD * 0.65));
+      if (state.holeShape === "circle") {
+        el("circle", { cx: 50, cy: 45, r, fill: "#fef08a" }, mh);
+      } else if (state.holeShape === "square") {
+        el("rect", { x: 50 - r, y: 45 - r, width: r * 2, height: r * 2, fill: "#fef08a" }, mh);
+      } else {
+        const pts = `50,${45 - r * 1.15} ${50 - r * 1.1},${45 + r * 0.9} ${50 + r * 1.1},${45 + r * 0.9}`;
+        el("polygon", { points: pts, fill: "#fef08a" }, mh);
+      }
+
+      // 2. Mini front-view screen preview
+      const ms = document.getElementById("mini-screen-content");
+      ms.innerHTML = "";
+      document.getElementById("miniBlurStd").setAttribute("stdDeviation", (blurPx * 0.75).toFixed(2));
+      ms.setAttribute("filter", blurPx > 0.2 ? "url(#miniBlur)" : "");
+
+      const scale = Math.max(0.45, Math.min(1.25, mag * 0.75));
+      const g = el("g", { transform: `translate(50, 45) scale(${scale})` }, ms);
+
+      if (state.holeD >= 36) {
+        // Too large hole -> bright patch of hole shape
+        const pr = 20;
+        if (state.holeShape === "circle") {
+          el("circle", { cx: 0, cy: 0, r: pr, fill: "rgba(254, 240, 138, 0.78)" }, g);
+        } else if (state.holeShape === "square") {
+          el("rect", { x: -pr, y: -pr, width: pr * 2, height: pr * 2, fill: "rgba(254, 240, 138, 0.78)" }, g);
+        } else {
+          el("polygon", { points: `0,${-pr * 1.15} ${-pr * 1.1},${pr * 0.9} ${pr * 1.1},${pr * 0.9}`, fill: "rgba(254, 240, 138, 0.78)" }, g);
+        }
+        return;
+      }
+
+      if (state.objShape === "candle") {
+        // Inverted candle
+        el("rect", { x: -5, y: -26, width: 10, height: 32, rx: 2, fill: "#fda4af" }, g);
+        el("path", { d: "M 0 28 C 9 16, 7 6, 0 6 C -7 6, -9 16, 0 28 Z", fill: "#fb923c" }, g);
+        el("ellipse", { cx: 0, cy: 14, rx: 3, ry: 6, fill: "#fef08a" }, g);
+      } else if (state.objShape === "arrow") {
+        // Inverted arrow
+        el("line", { x1: 0, y1: -24, x2: 0, y2: 18, stroke: "#fb7185", "stroke-width": 4, "stroke-linecap": "round" }, g);
+        el("polygon", { points: "-9,14 9,14 0,28", fill: "#fb7185" }, g);
+      } else {
+        // Rotated 180 deg F (both upside down and left-right flipped!)
+        el("path", {
+          d: "M 10 -24 L 10 24 L -14 24 M 10 2 L -8 2",
+          fill: "none", stroke: "#fb7185", "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round"
+        }, g);
+      }
+    }
+
+    function render() {
+      Object.values(layers).forEach((g) => (g.innerHTML = ""));
+
+      const objX = state.pinX - state.u;
+      const screenX = state.pinX + state.v;
+      const mag = state.v / state.u;
+      const rawImgH = state.h * mag;
+      const imgH = Math.min(310, rawImgH); // keep inside canvas bounds visually
+      const blurPx = Math.max(0, (state.holeD - 5) * 0.28 * (1 + state.v / state.u) * 0.5);
+      document.getElementById("blurStd").setAttribute("stdDeviation", blurPx.toFixed(2));
+
+      // Update controls & readouts
+      document.getElementById("rng-u").value = Math.round(state.u);
+      document.getElementById("rng-v").value = Math.round(state.v);
+      document.getElementById("rng-h").value = Math.round(state.h);
+      document.getElementById("rng-d").value = Math.round(state.holeD);
+
+      document.getElementById("lbl-u").textContent = `${(state.u / 10).toFixed(1)} cm`;
+      document.getElementById("lbl-v").textContent = `${(state.v / 10).toFixed(1)} cm`;
+      document.getElementById("lbl-h").textContent = `${(state.h / 10).toFixed(1)} cm`;
+      document.getElementById("lbl-d").textContent = `${Math.round(state.holeD)} mm`;
+
+      document.getElementById("m-uv").textContent = `${(state.u / 10).toFixed(1)} / ${(state.v / 10).toFixed(1)} cm`;
+      document.getElementById("m-hh").textContent = `${(state.h / 10).toFixed(1)} / ${(rawImgH / 10).toFixed(1)} cm`;
+      document.getElementById("m-mag").textContent = `${mag.toFixed(2)} ×`;
+
+      const sharpEl = document.getElementById("m-sharp");
+      const concEl = document.getElementById("conclusion-box");
+      if (state.holeD >= 36) {
+        sharpEl.textContent = "无法成像（亮斑）";
+        concEl.textContent = "孔径过大：光斑重叠，呈现小孔形状亮斑";
+      } else if (state.holeD > 14) {
+        sharpEl.textContent = "较模糊";
+        concEl.textContent = "孔径偏大：像变亮但边缘模糊";
+      } else {
+        sharpEl.textContent = "清晰";
+        if (Math.abs(state.v - state.u) <= 8) {
+          concEl.textContent = "v = u：等大倒立实像";
+        } else if (state.v > state.u) {
+          concEl.textContent = "v > u：放大倒立实像";
+        } else {
+          concEl.textContent = "v < u：缩小倒立实像";
+        }
+      }
+
+      document.getElementById("step-caption").textContent = STEP_CAPTIONS[state.step];
+      document.querySelectorAll(".controls-row .step-btn").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.step) === state.step);
+      });
+
+      const topY = AXIS_Y - state.h / 2;
+      const botY = AXIS_Y + state.h / 2;
+      const imgBotY = AXIS_Y + imgH / 2; // A'
+      const imgTopY = AXIS_Y - imgH / 2; // B'
+      const halfHole = Math.max(2, state.holeD / 2);
+
+      // 1. Pinhole board
+      const boardG = el("g", { class: "draggable", "data-drag": "board" }, layers.board);
+      el("rect", { x: state.pinX - 6, y: 60, width: 12, height: Math.max(10, AXIS_Y - halfHole - 60), rx: 2, fill: "#334155" }, boardG);
+      el("rect", { x: state.pinX - 6, y: AXIS_Y + halfHole, width: 12, height: Math.max(10, 440 - (AXIS_Y + halfHole)), rx: 2, fill: "#334155" }, boardG);
+      el("rect", { x: state.pinX - 18, y: 60, width: 36, height: 380, fill: "transparent" }, boardG);
+      el("text", { x: state.pinX, y: 48, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#0f172a" }, boardG).textContent = "遮光板";
+      el("text", { x: state.pinX + 12, y: AXIS_Y - halfHole - 4, "font-size": 12, "font-weight": 700, fill: "#b45309" }, boardG).textContent = "小孔 O";
+
+      // 2. Screen
+      const scrG = el("g", { class: "draggable", "data-drag": "screen" }, layers.screen);
+      el("rect", { x: screenX, y: 65, width: 10, height: 370, rx: 2, fill: "#e2e8f0", stroke: "#64748b", "stroke-width": 1.5 }, scrG);
+      el("line", { x1: screenX, y1: 65, x2: screenX, y2: 435, stroke: "#0f172a", "stroke-width": 2.5 }, scrG);
+      el("rect", { x: screenX - 14, y: 65, width: 36, height: 370, fill: "transparent" }, scrG);
+      el("text", { x: screenX + 5, y: 52, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#0f172a" }, scrG).textContent = "光屏";
+
+      // 3. Object
+      drawSideObject(objX, state.h, false, layers.obj, 0);
+
+      // 4. Light cones if pinhole is enlarged (great teaching visualization!)
+      if (state.step >= 2 && state.holeD > 8) {
+        const yTopUpper = AXIS_Y - halfHole + ((AXIS_Y - halfHole - topY) * state.v) / state.u;
+        const yTopLower = AXIS_Y + halfHole + ((AXIS_Y + halfHole - topY) * state.v) / state.u;
+        el("polygon", {
+          points: `${objX},${topY} ${screenX},${Math.min(435, yTopLower)} ${screenX},${Math.max(65, yTopUpper)}`,
+          fill: "rgba(234, 88, 12, 0.13)"
+        }, layers.cones);
+      }
+      if (state.step >= 3 && state.holeD > 8) {
+        const yBotUpper = AXIS_Y - halfHole + ((AXIS_Y - halfHole - botY) * state.v) / state.u;
+        const yBotLower = AXIS_Y + halfHole + ((AXIS_Y + halfHole - botY) * state.v) / state.u;
+        el("polygon", {
+          points: `${objX},${botY} ${screenX},${Math.min(435, yBotLower)} ${screenX},${Math.max(65, yBotUpper)}`,
+          fill: "rgba(13, 148, 136, 0.13)"
+        }, layers.cones);
+      }
+
+      // 5. Principal rays
+      if (state.step >= 2) {
+        el("line", {
+          x1: objX, y1: topY, x2: screenX, y2: imgBotY,
+          stroke: "#ea580c", "stroke-width": 2.4, "marker-end": "url(#arrTop)"
+        }, layers.rays);
+      }
+      if (state.step >= 3) {
+        el("line", {
+          x1: objX, y1: botY, x2: screenX, y2: imgTopY,
+          stroke: "#0d9488", "stroke-width": 2.4, "marker-end": "url(#arrBot)"
+        }, layers.rays);
+      }
+
+      // 6. Inverted real image
+      if (state.step >= 4) {
+        drawSideObject(screenX - 4, imgH, true, layers.img, blurPx);
+      }
+
+      // 7. Distance & similar triangle annotations
+      if (state.step >= 5) {
+        const dimY = 462;
+        el("line", { x1: objX, y1: botY + 6, x2: objX, y2: dimY + 5, stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3 3" }, layers.dims);
+        el("line", { x1: state.pinX, y1: 440, x2: state.pinX, y2: dimY + 5, stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3 3" }, layers.dims);
+        el("line", { x1: screenX, y1: 435, x2: screenX, y2: dimY + 5, stroke: "#cbd5e1", "stroke-width": 1, "stroke-dasharray": "3 3" }, layers.dims);
+
+        el("line", {
+          x1: objX + 5, y1: dimY, x2: state.pinX - 5, y2: dimY,
+          stroke: "#475569", "stroke-width": 1.5, "marker-start": "url(#arrDim)", "marker-end": "url(#arrDim)"
+        }, layers.dims);
+        el("line", {
+          x1: state.pinX + 5, y1: dimY, x2: screenX - 5, y2: dimY,
+          stroke: "#475569", "stroke-width": 1.5, "marker-start": "url(#arrDim)", "marker-end": "url(#arrDim)"
+        }, layers.dims);
+
+        el("text", { x: (objX + state.pinX) / 2, y: dimY + 18, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#334155" }, layers.dims).textContent = `物距 u = ${(state.u / 10).toFixed(1)} cm`;
+        el("text", { x: (state.pinX + screenX) / 2, y: dimY + 18, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: "#334155" }, layers.dims).textContent = `像距 v = ${(state.v / 10).toFixed(1)} cm`;
+      }
+
+      renderMiniPreviews(mag, blurPx);
+    }
+
+    function svgPoint(evt) {
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    svg.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest("[data-drag]");
+      if (!target) return;
+      state.dragging = target.getAttribute("data-drag");
+      svg.setPointerCapture(e.pointerId);
+    });
+
+    svg.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const p = svgPoint(e);
+      if (state.dragging === "obj") {
+        const minX = 75;
+        const maxX = state.pinX - 90;
+        const nx = Math.max(minX, Math.min(maxX, p.x));
+        state.u = state.pinX - nx;
+      } else if (state.dragging === "screen") {
+        const minX = state.pinX + 90;
+        const maxX = 825;
+        const nx = Math.max(minX, Math.min(maxX, p.x));
+        state.v = nx - state.pinX;
+      } else if (state.dragging === "board") {
+        const objX = state.pinX - state.u;
+        const scrX = state.pinX + state.v;
+        const nx = Math.max(objX + 90, Math.min(scrX - 90, p.x));
+        state.u = nx - objX;
+        state.v = scrX - nx;
+        state.pinX = nx;
+      }
+      render();
+    });
+
+    svg.addEventListener("pointerup", () => { state.dragging = null; });
+    svg.addEventListener("pointercancel", () => { state.dragging = null; });
+
+    // Sliders
+    document.getElementById("rng-u").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      state.u = Math.min(val, state.pinX - 65);
+      render();
+    });
+    document.getElementById("rng-v").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      state.v = Math.min(val, 830 - state.pinX);
+      render();
+    });
+    document.getElementById("rng-h").addEventListener("input", (e) => { state.h = Number(e.target.value); render(); });
+    document.getElementById("rng-d").addEventListener("input", (e) => { state.holeD = Number(e.target.value); render(); });
+
+    // Object shape buttons
+    const objBtns = { candle: "obj-candle", arrow: "obj-arrow", letter: "obj-letter" };
+    Object.entries(objBtns).forEach(([shape, id]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        state.objShape = shape;
+        Object.values(objBtns).forEach((bid) => document.getElementById(bid).classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        render();
+      });
+    });
+
+    // Hole shape buttons
+    const holeBtns = { circle: "hole-circle", square: "hole-square", triangle: "hole-triangle" };
+    Object.entries(holeBtns).forEach(([shape, id]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        state.holeShape = shape;
+        Object.values(holeBtns).forEach((bid) => document.getElementById(bid).classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        render();
+      });
+    });
+
+    // Step controls
+    function stopAutoPlay() {
+      state.playing = false;
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      document.getElementById("btn-play").textContent = "▶ 自动播放教学";
+    }
+
+    document.querySelectorAll(".controls-row .step-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopAutoPlay();
+        state.step = Number(btn.dataset.step);
+        render();
+      });
+    });
+
+    document.getElementById("btn-play").addEventListener("click", () => {
+      if (state.playing) {
+        stopAutoPlay();
+        return;
+      }
+      state.playing = true;
+      state.step = 1;
+      document.getElementById("btn-play").textContent = "⏸ 暂停播放";
+      render();
+      state.playTimer = setInterval(() => {
+        state.step = state.step >= 5 ? 1 : state.step + 1;
+        render();
+      }, 2000);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      stopAutoPlay();
+      state.pinX = 430;
+      state.u = 240;
+      state.v = 280;
+      state.h = 120;
+      state.holeD = 4;
+      state.step = 5;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

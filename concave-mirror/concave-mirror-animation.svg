@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="凹面镜成像原理教学动画">
+  <defs>
+    <pattern id="bg-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="1" />
+    </pattern>
+    <pattern id="mirror-hatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#94a3b8" stroke-width="2" />
+    </pattern>
+
+    <marker id="arr-obj" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arr-img" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+    </marker>
+    <marker id="arr-r1" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+    </marker>
+    <marker id="arr-r2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+    </marker>
+    <marker id="arr-r3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 13px; fill: #64748b; }
+      .label { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 13px; font-weight: 600; }
+      .small-label { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 12px; }
+      .step-text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 14px; font-weight: 600; fill: #1e293b; }
+      .badge-text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; font-size: 12px; font-weight: 600; }
+
+      /* Ray 1: 360 + hypot(180,180)=255 -> 615 */
+      .ray1 { stroke-dasharray: 630; stroke-dashoffset: 630; animation: drawR1 12s ease-in-out infinite; }
+      @keyframes drawR1 {
+        0%, 10% { stroke-dashoffset: 630; opacity: 0; }
+        11% { opacity: 1; }
+        30%, 90% { stroke-dashoffset: 0; opacity: 1; }
+        96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+
+      /* Ray 2: hypot(360,180)=402 + 180 = 582 */
+      .ray2 { stroke-dasharray: 600; stroke-dashoffset: 600; animation: drawR2 12s ease-in-out infinite; }
+      @keyframes drawR2 {
+        0%, 30% { stroke-dashoffset: 600; opacity: 0; }
+        31% { opacity: 1; }
+        50%, 90% { stroke-dashoffset: 0; opacity: 1; }
+        96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+
+      /* Ray 3: hypot(360,120)=379 + hypot(180,60)=190 = 569 */
+      .ray3 { stroke-dasharray: 590; stroke-dashoffset: 590; animation: drawR3 12s ease-in-out infinite; }
+      @keyframes drawR3 {
+        0%, 50% { stroke-dashoffset: 590; opacity: 0; }
+        51% { opacity: 1; }
+        70%, 90% { stroke-dashoffset: 0; opacity: 1; }
+        96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+
+      .image-group { opacity: 0; animation: showImg 12s ease-in-out infinite; }
+      @keyframes showImg {
+        0%, 68% { opacity: 0; }
+        78%, 90% { opacity: 1; }
+        96%, 100% { opacity: 0; }
+      }
+
+      .step1 { animation: s1 12s steps(1, end) infinite; }
+      .step2 { animation: s2 12s steps(1, end) infinite; }
+      .step3 { animation: s3 12s steps(1, end) infinite; }
+      .step4 { animation: s4 12s steps(1, end) infinite; }
+      .step5 { animation: s5 12s steps(1, end) infinite; }
+      @keyframes s1 { 0%, 100% { opacity: 1; } 11% { opacity: 0; } }
+      @keyframes s2 { 0%, 100% { opacity: 0; } 11%, 30% { opacity: 1; } 31% { opacity: 0; } }
+      @keyframes s3 { 0%, 100% { opacity: 0; } 31%, 50% { opacity: 1; } 51% { opacity: 0; } }
+      @keyframes s4 { 0%, 100% { opacity: 0; } 51%, 70% { opacity: 1; } 71% { opacity: 0; } }
+      @keyframes s5 { 0%, 100% { opacity: 0; } 71%, 99% { opacity: 1; } }
+
+      .progress-bar { animation: progress 12s linear infinite; }
+      @keyframes progress {
+        0% { width: 0px; }
+        96% { width: 820px; }
+        100% { width: 820px; }
+      }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="500" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2" />
+  <rect x="20" y="68" width="860" height="352" rx="10" fill="url(#bg-grid)" stroke="#e2e8f0" stroke-width="1" />
+
+  <!-- Header -->
+  <text x="40" y="42" class="title">凹面镜成像原理动画</text>
+  <text x="235" y="42" class="subtitle">会聚反射 · 三条特殊光线作图 · 1/u + 1/v = 1/f（u &gt; 2f）</text>
+
+  <!-- Legend -->
+  <g transform="translate(605, 23)">
+    <line x1="0" y1="12" x2="18" y2="12" stroke="#ea580c" stroke-width="2.5" />
+    <text x="23" y="16" class="small-label" fill="#334155">平行→过F</text>
+    <line x1="90" y1="12" x2="108" y2="12" stroke="#0d9488" stroke-width="2.5" />
+    <text x="113" y="16" class="small-label" fill="#334155">过F→平行</text>
+    <line x1="180" y1="12" x2="198" y2="12" stroke="#7c3aed" stroke-width="2.5" />
+    <text x="203" y="16" class="small-label" fill="#334155">射向顶点V</text>
+  </g>
+
+  <!-- Optical axis at y=250 -->
+  <line x1="45" y1="250" x2="850" y2="250" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" />
+
+  <!-- Concave Mirror at V(640, 250): curved reflective face facing left -->
+  <path d="M 622 92 Q 664 250 622 408 L 635 408 Q 677 250 635 92 Z" fill="url(#mirror-hatch)" stroke="#cbd5e1" stroke-width="0.6" />
+  <path d="M 622 92 Q 664 250 622 408" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Paraxial reference plane at x=640 -->
+  <line x1="640" y1="95" x2="640" y2="405" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="640" y="84" text-anchor="middle" class="label" fill="#0f172a">凹面镜</text>
+
+  <!-- Center of curvature C(400), Focus F(520), Vertex V(640) -->
+  <g fill="#0f172a">
+    <circle cx="400" cy="250" r="3.5" /><text x="400" y="270" text-anchor="middle" class="small-label" font-weight="600">C (2F)</text>
+    <circle cx="520" cy="250" r="4" fill="#0284c7" /><text x="520" y="270" text-anchor="middle" class="small-label" fill="#0369a1" font-weight="700">F</text>
+    <circle cx="640" cy="250" r="3.5" /><text x="655" y="267" class="small-label" font-weight="600">V</text>
+  </g>
+
+  <!-- Object AB at x=280 (u=360, h=120: A(280,130), B(280,250)) -->
+  <g id="object-ab">
+    <line x1="280" y1="250" x2="280" y2="140" stroke="#2563eb" stroke-width="5" stroke-linecap="round" marker-end="url(#arr-obj)" />
+    <circle cx="280" cy="250" r="3.5" fill="#2563eb" />
+    <text x="266" y="134" text-anchor="end" class="label" fill="#1d4ed8">A</text>
+    <text x="266" y="264" text-anchor="end" class="label" fill="#1d4ed8">B</text>
+    <text x="262" y="196" text-anchor="end" class="small-label" fill="#1d4ed8" font-weight="600">物 AB</text>
+  </g>
+
+  <!-- 3 Principal Rays converging at A'(460, 310) -->
+  <path class="ray1" d="M 280 130 L 640 130 L 460 310" fill="none" stroke="#ea580c" stroke-width="2.4" marker-end="url(#arr-r1)" />
+  <path class="ray2" d="M 280 130 L 640 310 L 460 310" fill="none" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arr-r2)" />
+  <path class="ray3" d="M 280 130 L 640 250 L 460 310" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arr-r3)" />
+
+  <!-- Inverted Diminished Real Image A'B' at x=460 (v=180, h'=60) -->
+  <g class="image-group">
+    <line x1="460" y1="250" x2="460" y2="301" stroke="#e11d48" stroke-width="5" stroke-linecap="round" marker-end="url(#arr-img)" />
+    <circle cx="460" cy="250" r="3.5" fill="#e11d48" />
+    <circle cx="460" cy="310" r="4" fill="#e11d48" />
+    <text x="460" y="240" text-anchor="middle" class="label" fill="#be123c">B'</text>
+    <text x="460" y="330" text-anchor="middle" class="label" fill="#be123c">A'</text>
+    <text x="460" y="348" text-anchor="middle" class="small-label" fill="#be123c" font-weight="600">倒立缩小实像</text>
+  </g>
+
+  <!-- Step Status Footer -->
+  <rect x="40" y="434" width="820" height="44" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+  <g class="step1"><text x="60" y="461" class="step-text">步骤 1/5：将物体 AB 放在球心 C（二倍焦距 2F）之外（u &gt; 2f）</text></g>
+  <g class="step2"><text x="60" y="461" class="step-text">步骤 2/5：光线① — 平行于主光轴入射，经凹面镜反射后必过焦点 F</text></g>
+  <g class="step3"><text x="60" y="461" class="step-text">步骤 3/5：光线② — 过焦点 F 射向镜面，反射后平行于主光轴射出</text></g>
+  <g class="step4"><text x="60" y="461" class="step-text">步骤 4/5：光线③ — 射向镜面顶点 V，按反射定律对称射出（∠i = ∠r）</text></g>
+  <g class="step5"><text x="60" y="461" class="step-text">步骤 5/5：三条反射光线交于 A'，在 F 与 C 之间成倒立、缩小的实像</text></g>
+
+  <!-- Summary chips -->
+  <g transform="translate(650, 444)">
+    <rect x="0" y="0" width="58" height="24" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="29" y="16" text-anchor="middle" class="badge-text" fill="#1d4ed8">u &gt; 2f</text>
+    <rect x="64" y="0" width="66" height="24" rx="12" fill="#fff1f2" stroke="#fecdd3" />
+    <text x="97" y="16" text-anchor="middle" class="badge-text" fill="#be123c">f&lt;v&lt;2f</text>
+    <rect x="136" y="0" width="58" height="24" rx="12" fill="#ecfdf5" stroke="#a7f3d0" />
+    <text x="165" y="16" text-anchor="middle" class="badge-text" fill="#047857">会聚光</text>
+  </g>
+
+  <rect x="40" y="485" width="820" height="4" rx="2" fill="#e2e8f0" />
+  <rect class="progress-bar" x="40" y="485" width="0" height="4" rx="2" fill="#2563eb" />
+</svg>

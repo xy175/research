@@ -59,11 +59,11 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 20px;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 780px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -224,6 +224,25 @@
           <div class="actions">
             <a class="btn primary" href="./convex-lens/convex-lens-demo.html">进入交互演示</a>
             <a class="btn" href="./convex-lens/convex-lens-animation.svg">矢量动画</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Concave Mirror -->
+      <article class="card">
+        <div class="thumb">
+          <img src="./concave-mirror/concave-mirror-animation.svg" alt="凹面镜成像动画预览" />
+        </div>
+        <div class="body">
+          <div class="tag-row">
+            <span class="tag blue">球面反射 · 会聚</span>
+            <span class="tag purple">手电筒 / 化妆镜</span>
+          </div>
+          <h2>4. 凹面镜成像规律</h2>
+          <p>拖动物体与焦点 F，探索反射望远镜、球心等大成像、手电筒平行光与化妆镜正立放大虚像等五种会聚反射规律。</p>
+          <div class="actions">
+            <a class="btn primary" href="./concave-mirror/concave-mirror-demo.html">进入交互演示</a>
+            <a class="btn" href="./concave-mirror/concave-mirror-animation.svg">矢量动画</a>
           </div>
         </div>
       </article>
